@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="考研数学学习工作台：错题本、间隔复习、每日计划、学习记录与三轮考纲进度，本地离线运行。">
+<title>考研数学学习工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231E4E68'/%3E%3Ctext%20x='16'%20y='24'%20font-size='20'%20text-anchor='middle'%20fill='%23F7F6F2'%20font-family='Georgia,serif'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/v2.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">∫</span>
+      <span class="brand-text">
+        <strong>考研数学</strong>
+        <small>学习工作台 V2.0</small>
+      </span>
+    </div>
+
+    <nav class="nav" aria-label="主导航">
+      <button type="button" class="nav-item is-active" data-view="overview" aria-current="page">
+        <span class="nav-glyph" aria-hidden="true">◎</span><span>今日总览</span>
+      </button>
+      <button type="button" class="nav-item" data-view="mistakes">
+        <span class="nav-glyph" aria-hidden="true">✎</span><span>错题本</span>
+        <span class="nav-count" id="nav-mistake-count" hidden></span>
+      </button>
+      <button type="button" class="nav-item" data-view="review">
+        <span class="nav-glyph" aria-hidden="true">↻</span><span>专注复习</span>
+        <span class="nav-count" id="nav-review-count" hidden></span>
+      </button>
+      <button type="button" class="nav-item" data-view="daily">
+        <span class="nav-glyph" aria-hidden="true">▤</span><span>日常学习</span>
+      </button>
+      <button type="button" class="nav-item" data-view="progress">
+        <span class="nav-glyph" aria-hidden="true">▦</span><span>考纲与设置</span>
+      </button>
+      <button type="button" class="nav-item" data-view="inbox">
+        <span class="nav-glyph" aria-hidden="true">✉</span><span>错题收件箱</span>
+        <span class="nav-count" id="nav-inbox-count" hidden></span>
+      </button>
+      <button type="button" class="nav-item" data-view="ai-settings">
+        <span class="nav-glyph" aria-hidden="true">✦</span><span>AI 中转设置</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="countdown-box" id="sidebar-countdown">
+        <span class="countdown-num" id="sidebar-countdown-num">--</span>
+        <span class="countdown-label">天后考研</span>
+      </div>
+      <p class="sidebar-tip">学习记录保存在本机<br>AI 解析需确认发送</p>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-head">
+        <h1 id="view-title">今日总览</h1>
+        <div class="topbar-badges">
+          <span class="badge badge-accent" id="countdown-badge">距考研 -- 天</span>
+          <span class="badge badge-quiet" id="exam-type-badge">数学一</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="quick-add-mistake">+ 录入错题</button>
+        <button type="button" class="btn btn-outline" id="quick-start-review">开始复习</button>
+        <button type="button" class="btn btn-outline" id="quick-timer">专注计时</button>
+        <button type="button" class="btn btn-icon" id="theme-toggle" title="切换浅色 / 深色主题" aria-label="切换主题">◐</button>
+      </div>
+    </header>
+
+    <main class="main" id="main">
+
+      <!-- ================= 今日总览 ================= -->
+      <section class="view is-active" id="view-overview" aria-labelledby="overview-heading">
+        <h2 class="sr-only" id="overview-heading">今日总览</h2>
+
+        <div class="demo-banner" id="demo-banner" hidden>
+          <span>当前包含初始演示数据（4 道示例错题、示例计划与学习记录），便于你先体验完整流程。</span>
+          <button type="button" class="btn btn-small btn-outline" id="demo-clear-btn">一键清空示例数据</button>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <h3>今日学习时长</h3>
+            <p class="kpi-value"><span id="kpi-minutes">0</span><small>分钟</small></p>
+            <div class="progress-track"><div class="progress-fill" id="kpi-minutes-bar" style="width:0%"></div></div>
+            <p class="kpi-note">目标 <span id="kpi-target">180</span> 分钟 · 完成 <span id="kpi-percent">0</span>%</p>
+            <p class="kpi-sub">今日做题 <span id="kpi-problems">0</span> 道</p>
+          </article>
+
+          <article class="kpi-card kpi-clickable" id="kpi-review-card" role="button" tabindex="0" aria-label="进入专注复习">
+            <h3>待复习错题</h3>
+            <p class="kpi-value"><span id="kpi-due">0</span><small>题</small></p>
+            <p class="kpi-note"><span class="tag tag-danger" id="kpi-overdue-tag" hidden>逾期 <span id="kpi-overdue">0</span> 题</span>
+              <span class="tag tag-warn">今日到期 <span id="kpi-due-today">0</span> 题</span></p>
+            <p class="kpi-sub">错题本共 <span id="kpi-total">0</span> 题 · 已掌握 <span id="kpi-mastered">0</span> 题</p>
+          </article>
+
+          <article class="kpi-card">
+            <h3>今日计划完成度</h3>
+            <p class="kpi-value"><span id="kpi-plan-done">0</span><small>/<span id="kpi-plan-total">0</span></small></p>
+            <div class="progress-track"><div class="progress-fill progress-fill-jade" id="kpi-plan-bar" style="width:0%"></div></div>
+            <p class="kpi-note">计划用时 <span id="kpi-plan-minutes">0</span> 分钟</p>
+            <p class="kpi-sub">昨日未完成 <span id="kpi-yesterday">0</span> 项可顺延</p>
+          </article>
+
+          <article class="kpi-card">
+            <h3>连续学习</h3>
+            <p class="kpi-value"><span id="kpi-streak">0</span><small>天</small></p>
+            <div class="streak-dots" id="streak-dots" aria-hidden="true"></div>
+            <p class="kpi-note">今日已复习 <span id="kpi-reviewed">0</span> 题</p>
+            <p class="kpi-sub">坚持打卡，稳步提分</p>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <div class="col-left">
+            <section class="panel">
+              <header class="panel-head">
+                <h3>今日待复习速览</h3>
+                <button type="button" class="btn btn-small btn-link" id="overview-go-review">全部复习 →</button>
+              </header>
+              <ul class="mini-list" id="overview-review-list"></ul>
+              <p class="empty-hint" id="overview-review-empty" hidden>今天没有到期错题，去错题本录入新题吧。</p>
+            </section>
+
+            <section class="panel">
+              <header class="panel-head">
+                <h3>今日计划速览</h3>
+                <button type="button" class="btn btn-small btn-link" id="overview-go-daily">管理计划 →</button>
+              </header>
+              <ul class="mini-list" id="overview-plan-list"></ul>
+              <p class="empty-hint" id="overview-plan-empty" hidden>今天还没有计划，可在「日常学习」中新增或套用模板。</p>
+            </section>
+          </div>
+
+          <div class="col-right">
+            <section class="panel">
+              <header class="panel-head">
+                <h3>学习趋势</h3>
+                <div class="seg" role="group" aria-label="统计区间">
+                  <button type="button" class="seg-btn is-active" data-range="7">7 天</button>
+                  <button type="button" class="seg-btn" data-range="14">14 天</button>
+                  <button type="button" class="seg-btn" data-range="30">30 天</button>
+                </div>
+              </header>
+              <div class="chart-wrap">
+                <svg id="trend-chart" viewBox="0 0 720 230" role="img" aria-label="每日学习时长趋势图" preserveAspectRatio="none"></svg>
+              </div>
+              <p class="chart-legend"><span class="legend-dot legend-dot-bar"></span>学习时长（分钟）
+                <span class="legend-dot legend-dot-line"></span>复习题数</p>
+              <div class="breakdown" id="subject-breakdown"></div>
+            </section>
+
+            <section class="panel">
+              <header class="panel-head"><h3>薄弱章节 Top 5</h3></header>
+              <ul class="mini-list" id="weak-chapter-list"></ul>
+              <p class="empty-hint" id="weak-chapter-empty" hidden>还没有错题数据，录入后自动生成薄弱章节排行。</p>
+            </section>
+
+            <section class="panel">
+              <header class="panel-head"><h3>高频错因标签</h3></header>
+              <div class="tag-cloud" id="error-tag-cloud"></div>
+              <p class="empty-hint" id="error-tag-empty" hidden>还没有错因标签。</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 错题本 ================= -->
+      <section class="view" id="view-mistakes" aria-labelledby="mistakes-heading">
+        <h2 class="sr-only" id="mistakes-heading">错题本</h2>
+
+        <section class="panel filter-panel">
+          <header class="panel-head">
+            <h3>筛选错题</h3>
+            <div class="filter-head-actions">
+              <button type="button" class="btn btn-small btn-outline" id="filter-toggle" aria-expanded="true" aria-controls="filter-body">收起筛选</button>
+              <button type="button" class="btn btn-small btn-primary" id="mistake-new-btn">+ 新建错题</button>
+            </div>
+          </header>
+          <div class="filter-body" id="filter-body">
+            <div class="filter-row">
+              <label class="field field-grow" for="filter-q">
+                <span class="field-label">关键词</span>
+                <input type="search" id="filter-q" placeholder="搜索标题 / 题干 / 解析 / 来源" autocomplete="off">
+              </label>
+              <label class="field" for="filter-sort">
+                <span class="field-label">排序</span>
+                <select id="filter-sort">
+                  <option value="updated_desc">最近更新</option>
+                  <option value="due_asc">复习日期最近</option>
+                  <option value="difficulty_desc">难度最高</option>
+                  <option value="review_count_asc">复习次数最少</option>
+                  <option value="created_desc">最近创建</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="subject-tabs" id="subject-tabs" role="group" aria-label="科目筛选">
+              <button type="button" class="subject-tab is-active" data-subject="">全部</button>
+              <button type="button" class="subject-tab" data-subject="高等数学">高等数学</button>
+              <button type="button" class="subject-tab" data-subject="线性代数">线性代数</button>
+              <button type="button" class="subject-tab" data-subject="概率论与数理统计">概率论与数理统计</button>
+            </div>
+            <p class="filter-note" id="math2-note" hidden>数学二不考概率论与数理统计，已自动隐藏该科目筛选。</p>
+
+            <div class="filter-row">
+              <label class="field" for="filter-chapter">
+                <span class="field-label">章节</span>
+                <select id="filter-chapter"><option value="">全部章节</option></select>
+              </label>
+              <label class="field" for="filter-status">
+                <span class="field-label">掌握状态</span>
+                <select id="filter-status">
+                  <option value="">全部状态</option>
+                  <option value="unmastered">未掌握</option>
+                  <option value="reviewing">巩固中</option>
+                  <option value="mastered">已掌握</option>
+                </select>
+              </label>
+              <label class="field" for="filter-due">
+                <span class="field-label">到期状态</span>
+                <select id="filter-due">
+                  <option value="">全部</option>
+                  <option value="due">今日到期（含逾期）</option>
+                  <option value="today">仅今日到期</option>
+                  <option value="overdue">仅逾期</option>
+                </select>
+              </label>
+              <label class="field" for="filter-type">
+                <span class="field-label">题型</span>
+                <select id="filter-type">
+                  <option value="">全部题型</option>
+                  <option value="选择题">选择题</option>
+                  <option value="填空题">填空题</option>
+                  <option value="解答题">解答题</option>
+                  <option value="证明题">证明题</option>
+                </select>
+              </label>
+              <label class="field" for="filter-difficulty">
+                <span class="field-label">难度</span>
+                <select id="filter-difficulty">
+                  <option value="">全部难度</option>
+                  <option value="1">1 星</option>
+                  <option value="2">2 星</option>
+                  <option value="3">3 星</option>
+                  <option value="4">4 星</option>
+                  <option value="5">5 星</option>
+                </select>
+              </label>
+              <label class="field" for="filter-tag">
+                <span class="field-label">错因标签</span>
+                <select id="filter-tag"><option value="">全部错因</option></select>
+              </label>
+            </div>
+
+            <div class="filter-row filter-row-tail">
+              <label class="check" for="filter-starred">
+                <input type="checkbox" id="filter-starred"><span>仅看标星重点题</span>
+              </label>
+              <button type="button" class="btn btn-small btn-outline" id="filter-reset">清空筛选</button>
+              <span class="filter-summary" id="filter-summary"></span>
+            </div>
+          </div>
+        </section>
+
+        <div class="mistake-list" id="mistake-list"></div>
+        <p class="empty-hint empty-block" id="mistake-empty" hidden>没有符合条件的错题。点击「新建错题」开始整理你的第一道错题。</p>
+        <nav class="pager" id="mistake-pager" aria-label="错题分页"></nav>
+      </section>
+
+      <!-- ================= 专注复习 ================= -->
+      <section class="view" id="view-review" aria-labelledby="review-heading">
+        <h2 class="sr-only" id="review-heading">专注复习</h2>
+
+        <section class="panel review-head-panel">
+          <div class="review-head">
+            <div class="review-progress">
+              <p class="review-progress-text" id="review-progress-text">已完成 0 / 共 0 题</p>
+              <div class="progress-track"><div class="progress-fill progress-fill-amber" id="review-progress-bar" style="width:0%"></div></div>
+            </div>
+            <div class="review-controls">
+              <label class="field field-inline" for="review-subject">
+                <span class="field-label">科目</span>
+                <select id="review-subject">
+                  <option value="">全部科目</option>
+                  <option value="高等数学">高等数学</option>
+                  <option value="线性代数">线性代数</option>
+                  <option value="概率论与数理统计">概率论与数理统计</option>
+                </select>
+              </label>
+              <div class="stopwatch" id="review-stopwatch">
+                <span class="stopwatch-time" id="review-clock">00:00</span>
+                <button type="button" class="btn btn-small btn-outline" id="review-clock-toggle">暂停</button>
+                <button type="button" class="btn btn-small btn-link" id="review-clock-reset">归零</button>
+              </div>
+            </div>
+          </div>
+          <p class="shortcut-hint">快捷键：<kbd>Space</kbd> 展开解析 · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 提交评分（光标不在输入框时生效）</p>
+        </section>
+
+        <div id="review-card-host"></div>
+
+        <section class="panel review-empty" id="review-empty" hidden>
+          <h3 id="review-empty-title">今日队列已清空</h3>
+          <p id="review-empty-text">本轮复习已完成，保持这个节奏。</p>
+          <div class="review-summary" id="review-session-summary"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="review-empty-add">去错题本加新题</button>
+            <button type="button" class="btn btn-outline" id="review-empty-home">回今日总览</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 日常学习 ================= -->
+      <section class="view" id="view-daily" aria-labelledby="daily-heading">
+        <h2 class="sr-only" id="daily-heading">日常学习</h2>
+
+        <section class="panel date-bar-panel">
+          <div class="date-bar">
+            <button type="button" class="btn btn-outline" id="date-prev" aria-label="前一天">← 前一天</button>
+            <label class="field field-inline" for="daily-date">
+              <span class="field-label">查看日期</span>
+              <input type="date" id="daily-date">
+            </label>
+            <button type="button" class="btn btn-outline" id="date-next" aria-label="后一天">后一天 →</button>
+            <button type="button" class="btn btn-small btn-link" id="date-today">回到今天</button>
+            <span class="date-hint" id="date-hint"></span>
+          </div>
+        </section>
+
+        <div class="daily-grid">
+          <div class="col-left">
+            <section class="panel">
+              <header class="panel-head">
+                <h3>每日计划</h3>
+                <div class="plan-head-actions">
+                  <select id="plan-template" aria-label="套用日计划模板">
+                    <option value="">套用日计划模板…</option>
+                  </select>
+                  <button type="button" class="btn btn-small btn-outline" id="plan-template-apply">套用</button>
+                </div>
+              </header>
+
+              <div class="carry-banner" id="carry-banner" hidden>
+                <span>昨日还有 <strong id="carry-count">0</strong> 项未完成任务。</span>
+                <button type="button" class="btn btn-small btn-primary" id="carry-btn">顺延到本日</button>
+              </div>
+
+              <form class="quick-form" id="plan-quick-form" autocomplete="off">
+                <label class="field field-grow" for="plan-title">
+                  <span class="field-label">新任务</span>
+                  <input type="text" id="plan-title" placeholder="例如：极限专题习题 25 题" maxlength="120" required>
+                </label>
+                <label class="field" for="plan-subject">
+                  <span class="field-label">科目</span>
+                  <select id="plan-subject"></select>
+                </label>
+                <label class="field" for="plan-category">
+                  <span class="field-label">类型</span>
+                  <select id="plan-category"></select>
+                </label>
+                <label class="field field-narrow" for="plan-minutes">
+                  <span class="field-label">分钟</span>
+                  <input type="number" id="plan-minutes" value="45" min="0" max="1440" step="5">
+                </label>
+                <label class="field field-narrow" for="plan-priority">
+                  <span class="field-label">优先级</span>
+                  <select id="plan-priority">
+                    <option value="1">高</option>
+                    <option value="2" selected>中</option>
+                    <option value="3">低</option>
+                  </select>
+                </label>
+                <button type="submit" class="btn btn-primary" id="plan-add-btn">添加</button>
+              </form>
+
+              <div class="plan-summary" id="plan-summary"></div>
+              <ul class="plan-list" id="plan-list"></ul>
+              <p class="empty-hint" id="plan-empty" hidden>这一天还没有计划任务。</p>
+            </section>
+          </div>
+
+          <div class="col-right">
+            <section class="panel timer-panel">
+              <header class="panel-head"><h3>专注计时器</h3></header>
+              <div class="seg seg-wrap" role="group" aria-label="计时模式" id="timer-mode-seg">
+                <button type="button" class="seg-btn is-active" data-mode="pomodoro">25 分钟番茄</button>
+                <button type="button" class="seg-btn" data-mode="exam">45 分钟考研专注</button>
+                <button type="button" class="seg-btn" data-mode="stopwatch">自由正计时</button>
+              </div>
+              <p class="timer-display" id="timer-display" aria-live="off">25:00</p>
+              <label class="field" for="timer-plan">
+                <span class="field-label">关联今日计划（可选）</span>
+                <select id="timer-plan"><option value="">不关联计划</option></select>
+              </label>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="timer-start">开始</button>
+                <button type="button" class="btn btn-outline" id="timer-pause" disabled>暂停</button>
+                <button type="button" class="btn btn-outline" id="timer-reset">重置</button>
+                <button type="button" class="btn btn-outline" id="timer-finish" disabled>结束并写入学习记录</button>
+              </div>
+              <p class="timer-hint" id="timer-hint">计时结束后会自动回填下方学习记录表单。</p>
+            </section>
+
+            <section class="panel">
+              <header class="panel-head"><h3>记录今日学习</h3></header>
+              <form class="log-form" id="log-form" autocomplete="off">
+                <div class="form-grid">
+                  <label class="field" for="log-subject">
+                    <span class="field-label">科目</span>
+                    <select id="log-subject" required></select>
+                  </label>
+                  <label class="field" for="log-activity">
+                    <span class="field-label">学习类型</span>
+                    <select id="log-activity"></select>
+                  </label>
+                  <label class="field" for="log-chapter">
+                    <span class="field-label">章节（可选）</span>
+                    <input type="text" id="log-chapter" list="chapter-options" maxlength="80" placeholder="可留空">
+                  </label>
+                  <label class="field" for="log-duration">
+                    <span class="field-label">时长（分钟）</span>
+                    <input type="number" id="log-duration" min="1" max="1440" value="45" required>
+                  </label>
+                  <label class="field" for="log-problems">
+                    <span class="field-label">完成题数</span>
+                    <input type="number" id="log-problems" min="0" max="100000" value="0">
+                  </label>
+                  <label class="field" for="log-plan">
+                    <span class="field-label">关联计划（可选）</span>
+                    <select id="log-plan"><option value="">不关联</option></select>
+                  </label>
+                </div>
+                <fieldset class="field efficiency-field">
+                  <legend class="field-label">专注度</legend>
+                  <div class="star-picker" id="log-efficiency" role="radiogroup" aria-label="专注度评分"></div>
+                </fieldset>
+                <label class="field" for="log-summary">
+                  <span class="field-label">复盘笔记</span>
+                  <textarea id="log-summary" rows="3" maxlength="4000" placeholder="今天的收获、卡点与明日调整"></textarea>
+                </label>
+                <input type="hidden" id="log-edit-id" value="">
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary" id="log-submit">保存学习记录</button>
+                  <button type="button" class="btn btn-outline" id="log-cancel-edit" hidden>取消编辑</button>
+                  <span class="form-hint" id="log-form-hint"></span>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h3>学习记录流水</h3>
+            <div class="log-filters">
+              <label class="field field-inline" for="log-filter-subject">
+                <span class="field-label">科目</span>
+                <select id="log-filter-subject"><option value="">全部科目</option></select>
+              </label>
+              <label class="field field-inline" for="log-filter-activity">
+                <span class="field-label">类型</span>
+                <select id="log-filter-activity"><option value="">全部类型</option></select>
+              </label>
+            </div>
+          </header>
+          <div class="log-summary" id="log-summary-bar"></div>
+          <ul class="log-list" id="log-list"></ul>
+          <p class="empty-hint" id="log-empty" hidden>这一天还没有学习记录，用上方表单或计时器记一笔。</p>
+        </section>
+
+        <datalist id="chapter-options"></datalist>
+      </section>
+
+      <!-- ================= 考纲进度与设置 ================= -->
+      <section class="view" id="view-progress" aria-labelledby="progress-heading">
+        <h2 class="sr-only" id="progress-heading">考纲进度与设置</h2>
+
+        <section class="panel">
+          <header class="panel-head">
+            <h3>三轮复习总进度</h3>
+            <label class="check" for="syllabus-show-all">
+              <input type="checkbox" id="syllabus-show-all"><span>显示全部卷种章节</span>
+            </label>
+          </header>
+          <div class="round-summary" id="round-summary"></div>
+          <div class="subject-rounds" id="subject-rounds"></div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head"><h3>章节进度矩阵</h3></header>
+          <div id="syllabus-groups"></div>
+        </section>
+
+        <div class="daily-grid">
+          <section class="panel">
+            <header class="panel-head"><h3>备考目标</h3></header>
+            <form id="settings-form" class="settings-form" autocomplete="off">
+              <div class="form-grid">
+                <label class="field" for="set-exam-type">
+                  <span class="field-label">考卷类型</span>
+                  <select id="set-exam-type">
+                    <option value="math1">数学一</option>
+                    <option value="math2">数学二</option>
+                    <option value="math3">数学三</option>
+                  </select>
+                </label>
+                <label class="field" for="set-exam-date">
+                  <span class="field-label">考研目标日期</span>
+                  <input type="date" id="set-exam-date">
+                </label>
+                <label class="field" for="set-target-minutes">
+                  <span class="field-label">每日目标学习时长（分钟，15~720）</span>
+                  <input type="number" id="set-target-minutes" min="15" max="720" step="5">
+                </label>
+                <label class="field" for="set-review-limit">
+                  <span class="field-label">每日建议复习错题数（1~100）</span>
+                  <input type="number" id="set-review-limit" min="1" max="100">
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="settings-save">保存目标设置</button>
+                <span class="form-hint" id="settings-hint"></span>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head"><h3>数据安全</h3></header>
+            <p class="panel-desc">数据保存在本机 <code>data/workbench.db</code>。建议每周导出一次 JSON 备份；导入恢复前会自动为当前数据库生成快照（保留最近 10 份）。</p>
+            <div class="btn-row btn-row-wrap">
+              <a class="btn btn-primary" id="backup-export-btn" href="/api/backup/export" download>导出完整 JSON 备份</a>
+              <button type="button" class="btn btn-outline" id="backup-import-btn">导入 JSON 备份恢复</button>
+              <input type="file" id="backup-file-input" accept="application/json,.json" hidden>
+              <button type="button" class="btn btn-danger-outline" id="progress-demo-clear">清空初始演示数据</button>
+            </div>
+            <div class="theme-row">
+              <span class="field-label">界面主题</span>
+              <div class="seg" role="group" aria-label="主题切换">
+                <button type="button" class="seg-btn" data-theme-choice="light">浅色纸墨</button>
+                <button type="button" class="seg-btn" data-theme-choice="dark">深色护眼</button>
+              </div>
+            </div>
+            <p class="panel-desc" id="data-stat"></p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= V2 错题收件箱 ================= -->
+      <section class="view" id="view-inbox" aria-labelledby="inbox-heading">
+        <h2 class="sr-only" id="inbox-heading">错题收件箱</h2>
+        <div id="v2-inbox-root"></div>
+      </section>
+
+      <!-- ================= V2 AI 中转设置与用量 ================= -->
+      <section class="view" id="view-ai-settings" aria-labelledby="ai-settings-heading">
+        <h2 class="sr-only" id="ai-settings-heading">AI 中转设置与用量</h2>
+        <div id="v2-ai-root"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="移动端底部导航">
+  <button type="button" class="tab-item is-active" data-view="overview"><span aria-hidden="true">◎</span>总览</button>
+  <button type="button" class="tab-item" data-view="mistakes"><span aria-hidden="true">✎</span>错题</button>
+  <button type="button" class="tab-item" data-view="review"><span aria-hidden="true">↻</span>复习</button>
+  <button type="button" class="tab-item" data-view="daily"><span aria-hidden="true">▤</span>学习</button>
+  <button type="button" class="tab-item" data-view="progress"><span aria-hidden="true">▦</span>考纲</button>
+  <button type="button" class="tab-item" data-view="inbox"><span aria-hidden="true">✉</span>收件</button>
+  <button type="button" class="tab-item" data-view="ai-settings"><span aria-hidden="true">✦</span>AI</button>
+</nav>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+<div class="modal-root" id="modal-root" hidden></div>
+<div class="confirm-root" id="confirm-root" hidden></div>
+
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/app.js"></script>
+<script type="module" src="/v2.js"></script>
+</body>
+</html>

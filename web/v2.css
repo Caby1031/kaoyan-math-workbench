@@ -1,0 +1,99 @@
+/* ==========================================================================
+   V2.0 桌面端扩展样式（收件箱 / 扫码 / AI 设置）。沿用 V1 CSS Variables；
+   自有弹层独立于 V1 #modal-root；深浅色 + 窄屏自适应。
+   ========================================================================== */
+
+/* 移动端底栏增至 7 项 */
+.tabbar { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.tabbar .tab-item { font-size: 10.5px; padding: 4px 1px; }
+.tabbar .tab-item span { font-size: 15px; }
+
+.v2-toolbar { flex-wrap: wrap; }
+.v2-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.v2-filters { align-items: flex-end; }
+.v2-select { min-height: 0; margin-right: 4px; }
+.v2-select input { width: 17px; height: 17px; }
+
+/* ---- 自有弹层 ---- */
+.v2-overlay {
+  position: fixed; inset: 0; z-index: 130; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(20, 25, 31, .55); backdrop-filter: blur(3px); overflow-y: auto;
+}
+.v2-overlay-confirm { z-index: 150; }
+.v2-modal {
+  width: 100%; max-width: 760px; max-height: calc(100vh - 48px); overflow-y: auto;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); padding: 20px 22px; min-width: 0;
+}
+.v2-modal-wide { max-width: 1080px; }
+.v2-confirm {
+  width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 20px 22px;
+}
+.v2-confirm h2 { font-size: 16.5px; margin-bottom: 9px; }
+.v2-confirm p { font-size: 14px; color: var(--ink-soft); line-height: 1.75; overflow-wrap: anywhere; }
+.v2-confirm .btn-row { justify-content: flex-end; }
+.v2-lightbox {
+  position: fixed; inset: 0; z-index: 160; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(10, 14, 18, .82); cursor: zoom-out;
+}
+.v2-lightbox img { max-width: 100%; max-height: 100%; border-radius: var(--radius); }
+
+/* ---- 扫码抽屉 ---- */
+.v2-qr-wrap { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.v2-qr-box {
+  flex: 0 0 auto; width: 220px; min-height: 220px; display: grid; place-items: center;
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px;
+}
+.v2-qr-box svg { width: 100%; height: auto; display: block; }
+.v2-qr-meta { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.v2-qr-meta .mini-meta { overflow-wrap: anywhere; }
+
+/* ---- 详情双栏 ---- */
+.v2-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+.v2-detail-left, .v2-detail-right { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+.v2-q-card {
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-alt);
+  padding: 13px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; min-width: 0;
+}
+.v2-q-card .math-preview { min-height: 40px; }
+.v2-detail-right .modal-foot { position: sticky; bottom: 0; background: var(--card); }
+
+/* ---- 用量表 ---- */
+.v2-usage-table-wrap { overflow-x: auto; min-width: 0; }
+.v2-usage-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.v2-usage-table th, .v2-usage-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
+.v2-usage-table th { background: var(--card-alt); color: var(--ink-soft); }
+
+/* ---- AI 发送前预览（叠于详情之上） ---- */
+.v2-preview {
+  position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(20, 25, 31, .62); backdrop-filter: blur(3px); overflow-y: auto;
+}
+.v2-preview-box {
+  width: 100%; max-width: 640px; max-height: calc(100vh - 48px); overflow-y: auto;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); padding: 20px 22px; min-width: 0;
+}
+.v2-preview-box h2 { font-size: 16.5px; margin-bottom: 10px; }
+.v2-preview-list { display: flex; flex-direction: column; gap: 9px; margin: 10px 0; }
+.v2-preview-item { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: var(--radius); padding: 9px; background: var(--card-alt); min-width: 0; }
+.v2-preview-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.v2-preview-thumbs { flex: 0 0 auto; max-width: 132px; }
+.v2-preview-raw { max-height: 160px; overflow-y: auto; border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 6px 8px; background: var(--card); }
+.v2-preview-raw p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.v2-preview-config { border-top: 1px dashed var(--border-strong); padding-top: 9px; display: flex; flex-direction: column; gap: 4px; }
+.v2-preview-box .btn-row { justify-content: flex-end; margin-top: 12px; }
+
+/* ---- 窄屏 ---- */
+@media (max-width: 1023px) {
+  .v2-detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .v2-overlay { padding: 0; align-items: stretch; }
+  .v2-modal { max-width: 100%; max-height: 100vh; height: 100%; border-radius: 0; border: 0; padding: 15px 13px; }
+  .v2-confirm { margin: auto 12px; }
+  .v2-toolbar-actions .btn { flex: 1 1 auto; }
+  .v2-qr-box { width: 100%; max-width: 260px; }
+  .tabbar .tab-item { font-size: 9.5px; }
+}

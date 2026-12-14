@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="考研数学学习工作台 V2 手机采集页：扫码配对、拍题 / 相册多选、本地压缩、裁剪排序、批量发送到电脑。">
+<title>拍题上传 · 考研数学学习工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231E4E68'/%3E%3Ctext%20x='16'%20y='24'%20font-size='20'%20text-anchor='middle'%20fill='%23F7F6F2'%20font-family='Georgia,serif'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/mobile.css">
+</head>
+<body class="m-body">
+<a class="m-skip" href="#m-main">跳到主要内容</a>
+
+<header class="m-topbar">
+  <div class="m-topbar-row">
+    <h1 class="m-title">拍题上传</h1>
+    <span class="m-conn" id="conn-status" role="status">未配对 · 请扫电脑二维码</span>
+  </div>
+  <p class="m-topbar-sub">手机采集 · 本地压缩 · 发送到电脑收件箱</p>
+</header>
+
+<main class="m-main" id="m-main">
+
+  <section class="m-panel" id="pair-gate" aria-labelledby="m-pair-h">
+    <h2 id="m-pair-h" class="m-panel-h">第一步 · 扫码配对</h2>
+    <p class="m-hint">请在电脑端「错题收件箱 → 开启手机传题」出示二维码，用本机浏览器扫码打开本页自动配对。配对码一次性有效。</p>
+    <p class="m-error" id="pair-message" role="alert"></p>
+    <div class="m-btn-row">
+      <button type="button" class="m-btn m-btn-outline" id="btn-pair-retry">重新检测配对码</button>
+    </div>
+  </section>
+
+  <div id="capture-main" hidden>
+
+    <section class="m-panel" aria-labelledby="m-capture-h">
+      <h2 id="m-capture-h" class="m-panel-h">第二步 · 添加题目图片</h2>
+      <div class="m-entry-row">
+        <button type="button" class="m-btn m-btn-primary" id="btn-camera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+          相机拍照
+        </button>
+        <button type="button" class="m-btn m-btn-outline" id="btn-album">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15l4-4 3 3 4-5 5 6"/><circle cx="9" cy="9" r="1.4"/></svg>
+          相册多选
+        </button>
+      </div>
+      <input type="file" id="input-camera" accept="image/*" capture="environment" multiple hidden>
+      <input type="file" id="input-album" accept="image/*" multiple hidden>
+      <div class="m-grid-2">
+        <label class="m-field" for="sel-source">
+          <span class="m-label">来源类型</span>
+          <select id="sel-source">
+            <option value="paper">纸质题</option>
+            <option value="screenshot">电子截图</option>
+            <option value="handwritten">手写题</option>
+            <option value="draft">草稿</option>
+            <option value="other">其他</option>
+          </select>
+        </label>
+        <label class="m-field" for="sel-role">
+          <span class="m-label">图片角色</span>
+          <select id="sel-role">
+            <option value="question">题干图</option>
+            <option value="attempt">我的作答/草稿</option>
+            <option value="solution">参考答案图</option>
+            <option value="draft">草稿纸</option>
+            <option value="other">其他</option>
+          </select>
+        </label>
+      </div>
+      <label class="m-field" for="sel-subject">
+        <span class="m-label">科目提示（可选）</span>
+        <select id="sel-subject"><option value="">自动</option></select>
+      </label>
+      <p class="m-hint">图片在手机本地压缩为 JPEG（长边 ≤ 2048px、单张 ≤ 5MB）后上传。HTTP 环境下拍照由系统相机完成，无需 HTTPS。</p>
+    </section>
+
+    <section class="m-panel" aria-labelledby="m-queue-h">
+      <div class="m-panel-head">
+        <h2 id="m-queue-h" class="m-panel-h">待发送队列</h2>
+        <span class="m-count" id="queue-count">0 张 / 0 题</span>
+      </div>
+
+      <fieldset class="m-mode">
+        <legend class="m-label">组题方式</legend>
+        <label class="m-radio"><input type="radio" name="m-mode" id="mode-multi" checked><span>同题多图</span></label>
+        <label class="m-radio"><input type="radio" name="m-mode" id="mode-single"><span>每图一题</span></label>
+      </fieldset>
+
+      <label class="m-field" for="note">
+        <span class="m-label">备注（随本次发送）</span>
+        <textarea id="note" rows="2" maxlength="2000" placeholder="例如：第 3 题不会辅助线，草稿见最后一张"></textarea>
+      </label>
+      <label class="m-field" for="raw-text">
+        <span class="m-label">题目原文（可选，无图时也可发送）</span>
+        <textarea id="raw-text" rows="2" maxlength="8000" placeholder="可直接粘贴题目文字"></textarea>
+      </label>
+
+      <ul class="m-queue" id="queue-list"></ul>
+      <p class="m-empty" id="queue-empty">还没有图片。用上方「相机拍照」或「相册多选」添加。</p>
+
+      <div class="m-crop" id="crop-panel" hidden>
+        <p class="m-label">可调裁剪（拖动滑块看选区，点应用替换原图）</p>
+        <div class="m-crop-stage">
+          <img alt="裁剪预览">
+          <div class="m-crop-select" data-crop-select></div>
+        </div>
+        <div class="m-crop-grid">
+          <label class="m-field"><span class="m-label">X</span><input type="range" data-crop="x" min="0" value="0"></label>
+          <label class="m-field"><span class="m-label">Y</span><input type="range" data-crop="y" min="0" value="0"></label>
+          <label class="m-field"><span class="m-label">宽</span><input type="range" data-crop="w" min="1" value="1"></label>
+          <label class="m-field"><span class="m-label">高</span><input type="range" data-crop="h" min="1" value="1"></label>
+        </div>
+        <p class="m-hint" data-crop-hint></p>
+        <div class="m-btn-row">
+          <button type="button" class="m-btn m-btn-primary" id="crop-apply">应用裁剪</button>
+          <button type="button" class="m-btn m-btn-outline" id="crop-cancel">取消</button>
+        </div>
+      </div>
+
+      <progress id="submit-progress" max="100" value="0" hidden></progress>
+      <p class="m-error" id="submit-error" role="alert" hidden></p>
+      <div class="m-btn-row">
+        <button type="button" class="m-btn m-btn-outline" id="btn-stage">暂存这题，继续拍下一题</button>
+      </div>
+      <div class="m-btn-row">
+        <button type="button" class="m-btn m-btn-primary" id="btn-submit" disabled>全部发送到电脑</button>
+        <button type="button" class="m-btn m-btn-outline" id="btn-retry" hidden>失败重试</button>
+      </div>
+    </section>
+
+    <section class="m-panel" aria-labelledby="m-subs-h">
+      <div class="m-panel-head">
+        <h2 id="m-subs-h" class="m-panel-h">第三步 · 我的提交与解析</h2>
+        <button type="button" class="m-btn m-btn-small m-btn-outline" id="btn-refresh-subs">刷新状态</button>
+      </div>
+      <ul class="m-queue" id="submission-list"></ul>
+      <p class="m-empty" id="submission-empty">还没有提交记录。发送后可在此查看状态与解析。</p>
+      <p class="m-hint m-uncertain">解析由电脑端人工触发 AI 或确认入库后产生；本页只读展示，不会自动调用任何 AI 接口。</p>
+    </section>
+
+  </div>
+
+</main>
+
+<div class="m-toast-stack" id="mobile-toast" aria-live="polite"></div>
+
+<script type="module" src="/mobile.js"></script>
+</body>
+</html>
