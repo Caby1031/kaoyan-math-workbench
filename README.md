@@ -1,4 +1,6 @@
-# 考研数学学习工作台（math-study-workbench）
+# 考研数学学习工作台（kaoyan-math-workbench）
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 日常计划、错题本、间隔复习和考纲进度可离线使用。学习记录保存在电脑上，图片单独存放在 `data/uploads`。同一 Wi-Fi 下可用手机传题。AI 整理需要你自行配置支持图片的中转服务。
 
